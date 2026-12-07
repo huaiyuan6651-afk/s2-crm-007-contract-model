@@ -25,7 +25,7 @@ export DATABASE_URL="postgresql+psycopg://postgres@localhost:55432/crm_contract_
 alembic upgrade head
 alembic check                 # 期望：No new upgrade operations detected
 
-# 4) 测试（真实 PG 实例，4 个场景 18 条断言）
+# 4) 测试（真实 PG 实例，4 个场景 18 条用例（24 条 assert））
 pytest -q
 ```
 

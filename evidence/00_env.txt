@@ -1,0 +1,12 @@
+$ psql -c 'select version()'
+PostgreSQL 16.6, compiled by Visual C++ build 1942, 64-bit
+
+$ python -c 'import sys, sqlalchemy, alembic, psycopg'
+Python 3.13.14
+SQLAlchemy 2.1.10
+Alembic 1.20.1
+psycopg 3.3.9
+
+$ alembic current
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0001_crm_contract (head)
