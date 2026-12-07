@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: F:\项目\2026.11.29 agent尝试\clawhunt\delivery_2779\s2-crm-007-contract-model
+configfile: pytest.ini
+testpaths: tests
+collected 18 items
+
+tests\test_1_roundtrip.py .                                              [  5%]
+tests\test_2_unique_contract_no.py ...                                   [ 22%]
+tests\test_3_active_requires_signed.py ...........                       [ 83%]
+tests\test_4_membership_fk.py ...                                        [100%]
+
+============================= 18 passed in 58.88s =============================

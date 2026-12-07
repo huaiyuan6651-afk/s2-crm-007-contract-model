@@ -1,0 +1,51 @@
+$ \d crm_contract
+                                      Table "public.crm_contract"
+      Column      |           Type           | Collation | Nullable |             Default              
+------------------+--------------------------+-----------+----------+----------------------------------
+ id               | uuid                     |           | not null | gen_random_uuid()
+ org_id           | character varying(64)    |           | not null | 
+ site_id          | character varying(64)    |           |          | 
+ created_at       | timestamp with time zone |           | not null | now()
+ created_by       | character varying(64)    |           |          | 
+ updated_at       | timestamp with time zone |           | not null | now()
+ deleted_at       | timestamp with time zone |           |          | 
+ contract_no      | character varying(32)    |           | not null | 
+ company_id       | uuid                     |           | not null | 
+ opportunity_id   | uuid                     |           |          | 
+ party_a_name     | character varying(200)   |           | not null | 
+ party_a_uscc     | character varying(18)    |           |          | 
+ party_b_name     | character varying(200)   |           | not null | 
+ party_b_uscc     | character varying(18)    |           |          | 
+ amount_fen       | bigint                   |           | not null | 
+ currency         | character(3)             |           | not null | 'CNY'::bpchar
+ sign_date        | date                     |           |          | 
+ start_date       | date                     |           |          | 
+ end_date         | date                     |           |          | 
+ status           | character varying(16)    |           | not null | 'draft'::character varying
+ esign_status     | character varying(16)    |           | not null | 'not_started'::character varying
+ esign_flow_id    | character varying(64)    |           |          | 
+ file_key         | character varying(512)   |           |          | 
+ terminated_at    | timestamp with time zone |           |          | 
+ terminate_reason | text                     |           |          | 
+ merged_into_id   | uuid                     |           |          | 
+Indexes:
+    "pk_crm_contract" PRIMARY KEY, btree (id)
+    "ix_crm_contract_org_company" btree (org_id, company_id)
+    "ix_crm_contract_org_esign" btree (org_id, esign_status)
+    "ix_crm_contract_org_status_end" btree (org_id, status, end_date)
+    "uq_crm_contract_org_contract_no_active" UNIQUE, btree (org_id, contract_no) WHERE deleted_at IS NULL
+Check constraints:
+    "ck_crm_contract_active_requires_signed" CHECK (status::text <> 'active'::text OR esign_status::text = 'signed'::text)
+    "ck_crm_contract_amount_positive" CHECK (amount_fen > 0)
+    "ck_crm_contract_currency_cny" CHECK (currency = 'CNY'::bpchar)
+    "ck_crm_contract_esign_enum" CHECK (esign_status::text = ANY (ARRAY['not_started'::character varying, 'pending'::character varying, 'partially_signed'::character varying, 'signed'::character varying, 'rejected'::character varying, 'expired'::character varying, 'revoked'::character varying]::text[]))
+    "ck_crm_contract_period_order" CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
+    "ck_crm_contract_status_enum" CHECK (status::text = ANY (ARRAY['draft'::character varying, 'active'::character varying, 'expired'::character varying, 'terminated'::character varying]::text[]))
+Foreign-key constraints:
+    "fk_crm_contract_company" FOREIGN KEY (company_id) REFERENCES crm_company(id)
+    "fk_crm_contract_merged_into" FOREIGN KEY (merged_into_id) REFERENCES crm_contract(id)
+    "fk_crm_contract_opportunity" FOREIGN KEY (opportunity_id) REFERENCES crm_opportunity(id)
+Referenced by:
+    TABLE "crm_contract" CONSTRAINT "fk_crm_contract_merged_into" FOREIGN KEY (merged_into_id) REFERENCES crm_contract(id)
+    TABLE "crm_membership" CONSTRAINT "fk_crm_membership_contract" FOREIGN KEY (contract_id) REFERENCES crm_contract(id)
+

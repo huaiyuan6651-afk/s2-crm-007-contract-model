@@ -1,0 +1,15 @@
+$ python demo_constraints.py
+== 验收2：同一 org 同一 contract_no ==
+1) 首条插入成功          id=d291c3e1-5180-41a0-87ce-ba0fab03b76a
+2) 重复插入被拒          约束=uq_crm_contract_org_contract_no_active
+3) 软删除首条后重插成功   id=227e09c7-2193-49f9-83df-30d51d3c673d
+4) 未删除的同编号条数     1（应为 1）
+
+== 验收3：active 必须全部签署 ==
+   status=active, esign_status=not_started      -> 拒绝（ck_crm_contract_active_requires_signed）
+   status=active, esign_status=pending          -> 拒绝（ck_crm_contract_active_requires_signed）
+   status=active, esign_status=partially_signed -> 拒绝（ck_crm_contract_active_requires_signed）
+   status=active, esign_status=signed           -> 接受
+
+== 验收4：crm_membership.contract_id 外键 ==
+   外键存在：fk_crm_membership_contract
