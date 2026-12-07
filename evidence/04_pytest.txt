@@ -1,13 +1,33 @@
+$ pytest -v   # 逐条用例
 ============================= test session starts =============================
-platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\95131\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
 rootdir: F:\项目\2026.11.29 agent尝试\clawhunt\delivery_2779\s2-crm-007-contract-model
 configfile: pytest.ini
 testpaths: tests
-collected 18 items
+collecting ... collected 18 items
 
-tests\test_1_roundtrip.py .                                              [  5%]
-tests\test_2_unique_contract_no.py ...                                   [ 22%]
-tests\test_3_active_requires_signed.py ...........                       [ 83%]
-tests\test_4_membership_fk.py ...                                        [100%]
+tests/test_1_roundtrip.py::test_upgrade_downgrade_roundtrip_and_no_drift PASSED [  5%]
+tests/test_2_unique_contract_no.py::test_same_contract_no_rejected_within_org PASSED [ 11%]
+tests/test_2_unique_contract_no.py::test_contract_no_reusable_after_soft_delete PASSED [ 16%]
+tests/test_2_unique_contract_no.py::test_same_contract_no_allowed_across_orgs PASSED [ 22%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[not_started] PASSED [ 27%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[pending] PASSED [ 33%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[partially_signed] PASSED [ 38%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[rejected] PASSED [ 44%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[expired] PASSED [ 50%]
+tests/test_3_active_requires_signed.py::test_active_with_unsigned_esign_rejected[revoked] PASSED [ 55%]
+tests/test_3_active_requires_signed.py::test_active_with_signed_esign_accepted PASSED [ 61%]
+tests/test_3_active_requires_signed.py::test_non_active_status_allows_any_esign[draft] PASSED [ 66%]
+tests/test_3_active_requires_signed.py::test_non_active_status_allows_any_esign[expired] PASSED [ 72%]
+tests/test_3_active_requires_signed.py::test_non_active_status_allows_any_esign[terminated] PASSED [ 77%]
+tests/test_3_active_requires_signed.py::test_active_downgrade_to_draft_after_unsigned_allowed PASSED [ 83%]
+tests/test_4_membership_fk.py::test_fk_exists_after_upgrade PASSED       [ 88%]
+tests/test_4_membership_fk.py::test_fk_enforced PASSED                   [ 94%]
+tests/test_4_membership_fk.py::test_fk_removed_after_downgrade PASSED    [100%]
 
-============================= 18 passed in 58.88s =============================
+======================== 18 passed in 61.06s (0:01:01) ========================
+
+$ pytest -q   # 汇总
+..................                                                       [100%]
+18 passed in 60.33s (0:01:00)

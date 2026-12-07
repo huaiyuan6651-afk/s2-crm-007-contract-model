@@ -15,10 +15,14 @@
 ## 二、运行与测试
 
 ```bash
+# 0) 准备库：先建空库（迁移不会自动建库），并确保连接角色可 CREATE EXTENSION pgcrypto
+createdb crm_contract_test        # 或 psql -c "CREATE DATABASE crm_contract_test"
+# 若角色无扩展权限，改为由超级用户执行：CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 # 1) 依赖（统一技术约定：Python 3.11+ / SQLAlchemy 2 / Alembic / PostgreSQL 16）
 pip install -r requirements.txt
 
-# 2) 指向一个可写的 PostgreSQL 16 实例（配置只从环境变量读取）
+# 2) 指向该实例（配置只从环境变量读取）
 export DATABASE_URL="postgresql+psycopg://postgres@localhost:55432/crm_contract_test"
 
 # 3) 迁移
@@ -26,7 +30,9 @@ alembic upgrade head
 alembic check                 # 期望：No new upgrade operations detected
 
 # 4) 测试（真实 PG 实例，4 个场景 18 条用例（24 条 assert））
-pytest -q
+#    注意：tests/conftest.py 的 session 夹具会 DROP SCHEMA public CASCADE 再重建，
+#    请务必指向专用测试库，不要指向任何有数据的库。
+pytest -q                     # 期望末行：18 passed
 ```
 
 本仓库的测试**连接真实 PostgreSQL 16 运行**，不使用 mock 或内存库：
@@ -60,7 +66,7 @@ pytest -q
 | `amount_fen` | bigint | NOT NULL，单位为**分**；`CHECK amount_fen > 0` |
 | `currency` | char(3) | NOT NULL，默认 `'CNY'`；`CHECK currency = 'CNY'` |
 | `sign_date` | date | 签署日期，可空 |
-| `start_date` / `end_date` | date | 合同期限；`CHECK end_date >= start_date`（两者均空时放行） |
+| `start_date` / `end_date` | date | 合同期限；`CHECK end_date IS NULL OR start_date IS NULL OR end_date >= start_date`（任一端为空即放行，两端都填时要求 end ≥ start） |
 | `status` | varchar(16) | NOT NULL，默认 `draft`；枚举见 4.1 |
 | `esign_status` | varchar(16) | NOT NULL，默认 `not_started`；枚举见 4.2 |
 | `esign_flow_id` | varchar(64) | 电子签流程号 |
@@ -92,8 +98,8 @@ pytest -q
 
 ```
 draft ──(签署完成)──> active ──(到期)──> expired
-  │                    │
-  └──(作废)            └──(提前终止)──> terminated
+                        │
+                        └──(提前终止)──> terminated
 ```
 
 - `draft`：草稿，条款可变；
